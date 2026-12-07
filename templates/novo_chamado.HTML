@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Abrir chamado</title>
+</head>
+<body>
+    <h1>Abrir chamado</h1>
+
+    {% if mensagem %}
+        <p style="color: green;">{{ mensagem }}</p>
+    {% endif %}
+    {% if erro %}
+        <p style="color: red;">{{ erro }}</p>
+    {% endif %}
+
+    <form method="POST">
+        <p>
+            <label>Nome:</label><br>
+            <input type="text" name="nome">
+        </p>
+        <p>
+            <label>E-mail:</label><br>
+            <input type="text" name="email">
+        </p>
+        <p>
+            <label>Categoria:</label><br>
+            <select name="categoria">
+                <option value="">Selecione...</option>
+                {% for c in categorias %}
+                    <option value="{{ c }}">{{ c }}</option>
+                {% endfor %}
+            </select>
+        </p>
+        <p>
+            <label>Descrição:</label><br>
+            <textarea name="descricao" rows="5" cols="40"></textarea>
+        </p>
+        <button type="submit">Abrir chamado</button>
+    </form>
+</body>
+</html>
