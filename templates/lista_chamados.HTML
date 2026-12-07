@@ -8,7 +8,7 @@
     <h1>Chamados</h1>
     <p><a href="/novo">Abrir novo chamado</a></p>
 
-        <form method="GET" action="/chamados">
+       <form method="GET" action="/chamados">
         <label>Filtrar por status:</label>
         <select name="status">
             <option value="">Todos</option>
@@ -16,7 +16,16 @@
                 <option value="{{ s }}" {% if s == status_atual %}selected{% endif %}>{{ s }}</option>
             {% endfor %}
         </select>
-        <button type="submit">Filtrar</button>
+
+        <label>Buscar (nome ou nº):</label>
+        <input type="text" name="busca" value="{{ busca_atual }}" placeholder="Ex: João ou 2">
+
+        <button type="submit">Buscar / Filtrar</button>
+
+        {% if status_atual or busca_atual %}
+            <a href="/chamados">Limpar</a>
+        {% endif %}
+    </form>
     </form>
 
     {% if chamados %}

@@ -46,22 +46,32 @@ def novo_chamado():
 
 STATUS_VALIDOS = ["aberto", "em atendimento", "resolvido"]
 
-
 @app.route("/chamados")
 def listar_chamados():
     status = request.args.get("status", "").strip()
+    busca = request.args.get("busca", "").strip()
 
-    conn = get_connection()
+    query = "SELECT * FROM chamados WHERE 1=1"
+    params = []
+
     if status in STATUS_VALIDOS:
-        chamados = conn.execute(
-            "SELECT * FROM chamados WHERE status = ? ORDER BY id DESC",
-            (status,),
-        ).fetchall()
+        query += " AND status = ?"
+        params.append(status)
     else:
         status = ""
-        chamados = conn.execute(
-            "SELECT * FROM chamados ORDER BY id DESC"
-        ).fetchall()
+
+    if busca:
+        if busca.isdigit():
+            query += " AND (id = ? OR nome LIKE ?)"
+            params.extend([int(busca), f"%{busca}%"])
+        else:
+            query += " AND nome LIKE ?"
+            params.append(f"%{busca}%")
+
+    query += " ORDER BY id DESC"
+
+    conn = get_connection()
+    chamados = conn.execute(query, params).fetchall()
     conn.close()
 
     return render_template(
@@ -69,6 +79,7 @@ def listar_chamados():
         chamados=chamados,
         status_validos=STATUS_VALIDOS,
         status_atual=status,
+        busca_atual=busca,
     )
 
 @app.route("/chamados/<int:chamado_id>/status", methods=["POST"])
