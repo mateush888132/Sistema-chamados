@@ -29,6 +29,7 @@
                 <th>Descrição</th>
                 <th>Status</th>
                 <th>Data</th>
+                <th>Ação</th>
             </tr>
             {% for c in chamados %}
             <tr>
@@ -39,6 +40,17 @@
                 <td>{{ c["descricao"] }}</td>
                 <td>{{ c["status"] }}</td>
                 <td>{{ c["data_criacao"] }}</td>
+                                <td>
+                    <form method="POST" action="/chamados/{{ c['id'] }}/status">
+                        <input type="hidden" name="filtro" value="{{ status_atual }}">
+                        <select name="status">
+                            {% for s in status_validos %}
+                                <option value="{{ s }}" {% if s == c["status"] %}selected{% endif %}>{{ s }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit">Salvar</button>
+                    </form>
+                </td>
             </tr>
             {% endfor %}
         </table>

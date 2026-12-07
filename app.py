@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request, redirect, url_for
 from database import criar_tabela, get_connection
 
 app = Flask(__name__)
@@ -70,6 +70,24 @@ def listar_chamados():
         status_validos=STATUS_VALIDOS,
         status_atual=status,
     )
+
+@app.route("/chamados/<int:chamado_id>/status", methods=["POST"])
+def mudar_status(chamado_id):
+    novo_status = request.form.get("status", "").strip()
+    filtro = request.form.get("filtro", "").strip()
+
+    if novo_status not in STATUS_VALIDOS:
+        return "Status inválido.", 400
+
+    conn = get_connection()
+    conn.execute(
+        "UPDATE chamados SET status = ? WHERE id = ?",
+        (novo_status, chamado_id),
+    )
+    conn.commit()
+    conn.close()
+
+    return redirect(url_for("listar_chamados", status=filtro))
 
 if __name__ == "__main__":
     app.run(debug=True)
