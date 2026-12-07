@@ -44,14 +44,32 @@ def novo_chamado():
         erro=erro,
     )
 
+STATUS_VALIDOS = ["aberto", "em atendimento", "resolvido"]
+
+
 @app.route("/chamados")
 def listar_chamados():
+    status = request.args.get("status", "").strip()
+
     conn = get_connection()
-    chamados = conn.execute(
-        "SELECT * FROM chamados ORDER BY id DESC"
-    ).fetchall()
+    if status in STATUS_VALIDOS:
+        chamados = conn.execute(
+            "SELECT * FROM chamados WHERE status = ? ORDER BY id DESC",
+            (status,),
+        ).fetchall()
+    else:
+        status = ""
+        chamados = conn.execute(
+            "SELECT * FROM chamados ORDER BY id DESC"
+        ).fetchall()
     conn.close()
-    return render_template("lista_chamados.html", chamados=chamados)
+
+    return render_template(
+        "lista_chamados.html",
+        chamados=chamados,
+        status_validos=STATUS_VALIDOS,
+        status_atual=status,
+    )
 
 if __name__ == "__main__":
     app.run(debug=True)
