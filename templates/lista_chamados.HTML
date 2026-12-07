@@ -8,7 +8,7 @@
     <h1>Chamados</h1>
     <p><a href="/novo">Abrir novo chamado</a></p>
 
-       <form method="GET" action="/chamados">
+    <form method="GET" action="/chamados">
         <label>Filtrar por status:</label>
         <select name="status">
             <option value="">Todos</option>
@@ -25,7 +25,6 @@
         {% if status_atual or busca_atual %}
             <a href="/chamados">Limpar</a>
         {% endif %}
-    </form>
     </form>
 
     {% if chamados %}
@@ -49,9 +48,10 @@
                 <td>{{ c["descricao"] }}</td>
                 <td>{{ c["status"] }}</td>
                 <td>{{ c["data_criacao"] }}</td>
-                                <td>
+                <td>
                     <form method="POST" action="/chamados/{{ c['id'] }}/status">
                         <input type="hidden" name="filtro" value="{{ status_atual }}">
+                        <input type="hidden" name="busca" value="{{ busca_atual }}">
                         <select name="status">
                             {% for s in status_validos %}
                                 <option value="{{ s }}" {% if s == c["status"] %}selected{% endif %}>{{ s }}</option>

@@ -1,3 +1,4 @@
+import re
 from flask import Flask, render_template, request, redirect, url_for
 from database import criar_tabela, get_connection
 
@@ -10,7 +11,7 @@ CATEGORIAS = ["Hardware", "Software", "Rede", "Acesso/Senha", "Outros"]
 
 @app.route("/")
 def home():
-    return "Sistema de chamados funcionando!"
+    return redirect(url_for("listar_chamados"))
 
 
 @app.route("/novo", methods=["GET", "POST"])
@@ -26,6 +27,10 @@ def novo_chamado():
 
         if not nome or not email or not categoria or not descricao:
             erro = "Preencha todos os campos."
+        elif not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email):
+            erro = "Informe um e-mail válido."
+        elif categoria not in CATEGORIAS:
+            erro = "Categoria inválida."
         else:
             conn = get_connection()
             conn.execute(
@@ -86,6 +91,7 @@ def listar_chamados():
 def mudar_status(chamado_id):
     novo_status = request.form.get("status", "").strip()
     filtro = request.form.get("filtro", "").strip()
+    busca = request.form.get("busca", "").strip()
 
     if novo_status not in STATUS_VALIDOS:
         return "Status inválido.", 400
@@ -98,7 +104,7 @@ def mudar_status(chamado_id):
     conn.commit()
     conn.close()
 
-    return redirect(url_for("listar_chamados", status=filtro))
+    return redirect(url_for("listar_chamados", status=filtro, busca=busca))
 
 if __name__ == "__main__":
     app.run(debug=True)
