@@ -44,6 +44,14 @@ def novo_chamado():
         erro=erro,
     )
 
+@app.route("/chamados")
+def listar_chamados():
+    conn = get_connection()
+    chamados = conn.execute(
+        "SELECT * FROM chamados ORDER BY id DESC"
+    ).fetchall()
+    conn.close()
+    return render_template("lista_chamados.html", chamados=chamados)
 
 if __name__ == "__main__":
     app.run(debug=True)
