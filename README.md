@@ -7,6 +7,7 @@ Aplicação web desenvolvida em **Python**, **Flask** e **SQLite** para gerencia
 ## Funcionalidades
 
 - **Abertura de chamados:** Cadastro com nome, e-mail, categoria (`Hardware`, `Software`, `Rede`, `Acesso/Senha`, `Outros`) e descrição, com validação de campos obrigatórios e formato de e-mail.
+- **Classificação por prioridade:** Prioridade Baixa, Média, Alta ou Crítica, com badges visuais na listagem.
 - **Listagem ordenada:** Exibição dos chamados mais recentes primeiro, com identificador único, data/hora de criação e status atual.
 - **Filtro por status:** Visualização segmentada entre `aberto`, `em atendimento` e `resolvido`.
 - **Atualização de status:** Alteração rápida do andamento diretamente na listagem, preservando filtros e buscas ativos.
@@ -19,6 +20,7 @@ Aplicação web desenvolvida em **Python**, **Flask** e **SQLite** para gerencia
 - **Linguagem:** Python 3
 - **Framework Web:** Flask
 - **Banco de Dados:** SQLite (`sqlite3`)
+- **Front-end:* HTML e CSS(static/style.css)
 - **Testes Automatizados:** Pytest (`flask.test_client`)
 - **Controle de Versão:** Git e GitHub
 
