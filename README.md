@@ -23,7 +23,7 @@ Aplicação web desenvolvida em **Python**, **Flask** e **SQLite** para gerencia
 - **Linguagem:** Python 3
 - **Framework Web:** Flask
 - **Banco de Dados:** SQLite (`sqlite3`)
-- **Front-end:* HTML e CSS(static/style.css)
+- **Front-end:** HTML e CSS (`static/style.css`)
 - **Testes Automatizados:** Pytest (`flask.test_client`)
 - **Integração Contínua:** GitHub Actions
 - **Controle de Versão:** Git e GitHub
@@ -54,7 +54,7 @@ sistema-chamados/
 
 1. **Clone o repositório:**
    ```bash
-   git clone [https://github.com/mateush888132/sistema-chamados.git](https://github.com/mateush888132/sistema-chamados.git)
+   git clone https://github.com/mateush888132/sistema-chamados.git
    cd sistema-chamados
    ```
 
@@ -110,13 +110,7 @@ Para evitar regressões a cada alteração no código, foram implementados **11 
 python -m pytest -v
 ```
 
-- `test_rota_raiz_redireciona_para_chamados`
-- `test_abrir_chamado_valido`
-- `test_abrir_chamado_campo_vazio`
-- `test_abrir_chamado_email_invalido`
-- `test_filtrar_e_buscar_chamado`
-- `test_mudar_status_preserva_busca`
-- `test_buscar_chamado_inexistente`
+A suíte cobre o redirecionamento da rota raiz, a abertura de chamados válidos (incluindo prioridade crítica), o bloqueio de campos vazios, e-mail inválido e prioridade inválida, os filtros por status e prioridade, a busca por texto/ID e sem resultados, a preservação da busca ao atualizar o status e a integridade dos contadores dos cards de métricas.
 
 ---
 
