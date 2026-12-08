@@ -1,12 +1,15 @@
 import re
+from datetime import datetime
 from flask import Flask, render_template, request, redirect, url_for
-from database import criar_tabela, get_connection
+import database
 
 app = Flask(__name__)
 
-criar_tabela()
+CATEGORIAS_VALIDAS = ["Hardware", "Software", "Rede", "Acesso/Senha", "Outros"]
+PRIORIDADES_VALIDAS = ["Baixa", "Média", "Alta", "Crítica"]
+STATUS_VALIDOS = ["Aberto", "Em atendimento", "Resolvido"]
 
-CATEGORIAS = ["Hardware", "Software", "Rede", "Acesso/Senha", "Outros"]
+database.criar_tabela()
 
 
 @app.route("/")
@@ -23,20 +26,27 @@ def novo_chamado():
         nome = request.form.get("nome", "").strip()
         email = request.form.get("email", "").strip()
         categoria = request.form.get("categoria", "").strip()
+        prioridade = request.form.get("prioridade", "Média").strip()
         descricao = request.form.get("descricao", "").strip()
 
         if not nome or not email or not categoria or not descricao:
             erro = "Preencha todos os campos."
         elif not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email):
             erro = "Informe um e-mail válido."
-        elif categoria not in CATEGORIAS:
-            erro = "Categoria inválida."
+        elif categoria not in CATEGORIAS_VALIDAS:
+            erro = "Selecione uma categoria válida."
+        elif prioridade not in PRIORIDADES_VALIDAS:
+            erro = "Selecione uma prioridade válida."
         else:
-            conn = get_connection()
-            conn.execute(
-                "INSERT INTO chamados (nome, email, categoria, descricao) "
-                "VALUES (?, ?, ?, ?)",
-                (nome, email, categoria, descricao),
+            data_criacao = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            conn = database.conectar()
+            cursor = conn.cursor()
+            cursor.execute(
+                """
+                INSERT INTO chamados (nome, email, categoria, prioridade, descricao, status, data_criacao)
+                VALUES (?, ?, ?, ?, ?, 'Aberto', ?)
+                """,
+                (nome, email, categoria, prioridade, descricao, data_criacao),
             )
             conn.commit()
             conn.close()
@@ -44,67 +54,83 @@ def novo_chamado():
 
     return render_template(
         "novo_chamado.html",
-        categorias=CATEGORIAS,
         mensagem=mensagem,
         erro=erro,
+        categorias=CATEGORIAS_VALIDAS,
+        prioridades=PRIORIDADES_VALIDAS,
     )
 
-STATUS_VALIDOS = ["aberto", "em atendimento", "resolvido"]
 
 @app.route("/chamados")
 def listar_chamados():
-    status = request.args.get("status", "").strip()
+    filtro_status = request.args.get("status", "").strip()
+    filtro_prioridade = request.args.get("prioridade", "").strip()
     busca = request.args.get("busca", "").strip()
 
     query = "SELECT * FROM chamados WHERE 1=1"
-    params = []
+    parametros = []
 
-    if status in STATUS_VALIDOS:
+    if filtro_status in STATUS_VALIDOS:
         query += " AND status = ?"
-        params.append(status)
-    else:
-        status = ""
+        parametros.append(filtro_status)
+
+    if filtro_prioridade in PRIORIDADES_VALIDAS:
+        query += " AND prioridade = ?"
+        parametros.append(filtro_prioridade)
 
     if busca:
         if busca.isdigit():
             query += " AND (id = ? OR nome LIKE ?)"
-            params.extend([int(busca), f"%{busca}%"])
+            parametros.extend([int(busca), f"%{busca}%"])
         else:
             query += " AND nome LIKE ?"
-            params.append(f"%{busca}%")
+            parametros.append(f"%{busca}%")
 
     query += " ORDER BY id DESC"
 
-    conn = get_connection()
-    chamados = conn.execute(query, params).fetchall()
+    conn = database.conectar()
+    cursor = conn.cursor()
+    cursor.execute(query, parametros)
+    chamados = cursor.fetchall()
     conn.close()
 
     return render_template(
         "lista_chamados.html",
         chamados=chamados,
         status_validos=STATUS_VALIDOS,
-        status_atual=status,
+        prioridades_validas=PRIORIDADES_VALIDAS,
+        status_atual=filtro_status,
+        prioridade_atual=filtro_prioridade,
         busca_atual=busca,
     )
 
+
 @app.route("/chamados/<int:chamado_id>/status", methods=["POST"])
 def mudar_status(chamado_id):
-    novo_status = request.form.get("status", "").strip()
+    novo_status = request.form.get("status", "").strip().capitalize()
     filtro = request.form.get("filtro", "").strip()
+    prioridade = request.form.get("prioridade", "").strip()
     busca = request.form.get("busca", "").strip()
 
-    if novo_status not in STATUS_VALIDOS:
-        return "Status inválido.", 400
+    if novo_status in STATUS_VALIDOS:
+        conn = database.conectar()
+        cursor = conn.cursor()
+        cursor.execute(
+            "UPDATE chamados SET status = ? WHERE id = ?",
+            (novo_status, chamado_id),
+        )
+        conn.commit()
+        conn.close()
 
-    conn = get_connection()
-    conn.execute(
-        "UPDATE chamados SET status = ? WHERE id = ?",
-        (novo_status, chamado_id),
+    return redirect(
+        url_for(
+            "listar_chamados",
+            status=filtro,
+            prioridade=prioridade,
+            busca=busca,
+        )
     )
-    conn.commit()
-    conn.close()
 
-    return redirect(url_for("listar_chamados", status=filtro, busca=busca))
 
 if __name__ == "__main__":
     app.run(debug=True)

@@ -2,42 +2,58 @@
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Abrir chamado</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-    <h1>Abrir chamado</h1>
-    <p><a href="/chamados">Ver chamados</a></p>
-    
-    {% if mensagem %}
-        <p style="color: green;">{{ mensagem }}</p>
-    {% endif %}
-    {% if erro %}
-        <p style="color: red;">{{ erro }}</p>
-    {% endif %}
+    <div class="container container-narrow">
+        <div class="page-header">
+            <h1>Abrir chamado</h1>
+            <a href="/chamados" class="btn btn-secondary">Ver chamados</a>
+        </div>
+        
+        {% if mensagem %}
+            <p class="alert alert-success">{{ mensagem }}</p>
+        {% endif %}
+        {% if erro %}
+            <p class="alert alert-error">{{ erro }}</p>
+        {% endif %}
 
-    <form method="POST">
-        <p>
-            <label>Nome:</label><br>
-            <input type="text" name="nome">
-        </p>
-        <p>
-            <label>E-mail:</label><br>
-            <input type="text" name="email">
-        </p>
-        <p>
-            <label>Categoria:</label><br>
-            <select name="categoria">
-                <option value="">Selecione...</option>
-                {% for c in categorias %}
-                    <option value="{{ c }}">{{ c }}</option>
-                {% endfor %}
-            </select>
-        </p>
-        <p>
-            <label>Descrição:</label><br>
-            <textarea name="descricao" rows="5" cols="40"></textarea>
-        </p>
-        <button type="submit">Abrir chamado</button>
-    </form>
+        <form method="POST" class="form-card">
+            <div class="form-group">
+                <label for="nome">Nome:</label>
+                <input id="nome" type="text" name="nome">
+            </div>
+            <div class="form-group">
+                <label for="email">E-mail:</label>
+                <input id="email" type="text" name="email">
+            </div>
+            <div class="form-group">
+                <label for="categoria">Categoria:</label>
+                <select id="categoria" name="categoria">
+                    <option value="">Selecione...</option>
+                    {% for c in categorias %}
+                        <option value="{{ c }}">{{ c }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="prioridade">Prioridade:</label>
+                <select id="prioridade" name="prioridade">
+                    {% for p in prioridades %}
+                        <option value="{{ p }}" {% if p == "Média" %}selected{% endif %}>{{ p }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="descricao">Descrição:</label>
+                <textarea id="descricao" name="descricao" rows="5" cols="40"></textarea>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Abrir chamado</button>
+            </div>
+        </form>
+    </div>
 </body>
 </html>

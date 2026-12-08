@@ -2,69 +2,103 @@
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chamados</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-    <h1>Chamados</h1>
-    <p><a href="/novo">Abrir novo chamado</a></p>
+    <div class="container">
+        <div class="page-header">
+            <h1>Chamados</h1>
+            <a href="/novo" class="btn btn-primary">Abrir novo chamado</a>
+        </div>
 
-    <form method="GET" action="/chamados">
-        <label>Filtrar por status:</label>
-        <select name="status">
-            <option value="">Todos</option>
-            {% for s in status_validos %}
-                <option value="{{ s }}" {% if s == status_atual %}selected{% endif %}>{{ s }}</option>
-            {% endfor %}
-        </select>
+        <form method="GET" action="/chamados" class="filter-form">
+            <div class="filter-group">
+                <label for="status">Filtrar por status:</label>
+                <select id="status" name="status">
+                    <option value="">Todos</option>
+                    {% for s in status_validos %}
+                        <option value="{{ s }}" {% if s == status_atual %}selected{% endif %}>{{ s }}</option>
+                    {% endfor %}
+                </select>
+            </div>
 
-        <label>Buscar (nome ou nº):</label>
-        <input type="text" name="busca" value="{{ busca_atual }}" placeholder="Ex: João ou 2">
+            <div class="filter-group">
+                <label for="prioridade">Filtrar por prioridade:</label>
+                <select id="prioridade" name="prioridade">
+                    <option value="">Todas</option>
+                    {% for p in prioridades_validas %}
+                        <option value="{{ p }}" {% if p == prioridade_atual %}selected{% endif %}>{{ p }}</option>
+                    {% endfor %}
+                </select>
+            </div>
 
-        <button type="submit">Buscar / Filtrar</button>
+            <div class="filter-group">
+                <label for="busca">Buscar (nome ou nº):</label>
+                <input id="busca" type="text" name="busca" value="{{ busca_atual }}" placeholder="Ex: João ou 2">
+            </div>
 
-        {% if status_atual or busca_atual %}
-            <a href="/chamados">Limpar</a>
+            <div class="filter-actions">
+                <button type="submit" class="btn btn-primary">Buscar / Filtrar</button>
+
+                {% if status_atual or prioridade_atual or busca_atual %}
+                    <a href="/chamados" class="btn btn-secondary">Limpar</a>
+                {% endif %}
+            </div>
+        </form>
+
+        {% if chamados %}
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nº</th>
+                            <th>Nome</th>
+                            <th>E-mail</th>
+                            <th>Categoria</th>
+                            <th>Prioridade</th>
+                            <th>Descrição</th>
+                            <th>Status</th>
+                            <th>Data</th>
+                            <th>Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in chamados %}
+                        <tr>
+                            <td class="col-id">{{ c["id"] }}</td>
+                            <td>{{ c["nome"] }}</td>
+                            <td>{{ c["email"] }}</td>
+                            <td>{{ c["categoria"] }}</td>
+                            <td>
+                                <span class="priority-badge priority-{{ c['prioridade']|lower|replace('é', 'e')|replace('í', 'i') }}">{{ c["prioridade"] }}</span>
+                            </td>
+                            <td class="col-desc">{{ c["descricao"] }}</td>
+                            <td>
+                                <span class="status-badge status-{{ c['status']|replace(' ', '-') }}">{{ c["status"] }}</span>
+                            </td>
+                            <td class="col-date">{{ c["data_criacao"] }}</td>
+                            <td>
+                                <form method="POST" action="/chamados/{{ c['id'] }}/status" class="inline-form">
+                                    <input type="hidden" name="filtro" value="{{ status_atual }}">
+                                    <input type="hidden" name="prioridade" value="{{ prioridade_atual }}">
+                                    <input type="hidden" name="busca" value="{{ busca_atual }}">
+                                    <select name="status" onchange="this.form.submit()">
+                                        {% for s in status_validos %}
+                                            <option value="{{ s }}" {% if s == c["status"] %}selected{% endif %}>{{ s }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty-state">Nenhum chamado encontrado.</p>
         {% endif %}
-    </form>
-
-    {% if chamados %}
-        <table border="1" cellpadding="6">
-            <tr>
-                <th>Nº</th>
-                <th>Nome</th>
-                <th>E-mail</th>
-                <th>Categoria</th>
-                <th>Descrição</th>
-                <th>Status</th>
-                <th>Data</th>
-                <th>Ação</th>
-            </tr>
-            {% for c in chamados %}
-            <tr>
-                <td>{{ c["id"] }}</td>
-                <td>{{ c["nome"] }}</td>
-                <td>{{ c["email"] }}</td>
-                <td>{{ c["categoria"] }}</td>
-                <td>{{ c["descricao"] }}</td>
-                <td>{{ c["status"] }}</td>
-                <td>{{ c["data_criacao"] }}</td>
-                <td>
-                    <form method="POST" action="/chamados/{{ c['id'] }}/status">
-                        <input type="hidden" name="filtro" value="{{ status_atual }}">
-                        <input type="hidden" name="busca" value="{{ busca_atual }}">
-                        <select name="status">
-                            {% for s in status_validos %}
-                                <option value="{{ s }}" {% if s == c["status"] %}selected{% endif %}>{{ s }}</option>
-                            {% endfor %}
-                        </select>
-                        <button type="submit">Salvar</button>
-                    </form>
-                </td>
-            </tr>
-            {% endfor %}
-        </table>
-    {% else %}
-        <p>Nenhum chamado encontrado.</p>
-    {% endif %}
+    </div>
 </body>
 </html>
