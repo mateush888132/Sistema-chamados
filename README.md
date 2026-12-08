@@ -1,5 +1,7 @@
 # Sistema de Chamados de Suporte (Help Desk) + QA
 
+[![Testes Automatizados (Pytest)](https://github.com/mateush888132/Sistema-chamados/actions/workflows/tests.yml/badge.svg)](https://github.com/mateush888132/Sistema-chamados/actions/workflows/tests.yml)
+
 Aplicação web desenvolvida em **Python**, **Flask** e **SQLite** para gerenciamento de chamados de suporte técnico, com foco prático em **Garantia da Qualidade (QA)**: planejamento de casos de teste manuais, registro e correção de bugs e automação de testes de regressão com **pytest**.
 
 ---
