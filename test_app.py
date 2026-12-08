@@ -177,3 +177,34 @@ def test_filtrar_por_prioridade(client):
     assert "Mariana" in html
     assert "Pedro" not in html
 
+def test_cards_metricas_refletem_status_do_banco(client):
+    resposta_inicial = client.get("/chamados")
+    html_inicial = resposta_inicial.get_data(as_text=True)
+    assert '<strong class="metric-value">0</strong>' in html_inicial
+
+    client.post(
+        "/novo",
+        data={
+            "nome": "Cliente 1",
+            "email": "c1@email.com",
+            "categoria": "Hardware",
+            "prioridade": "Alta",
+            "descricao": "Teclado com defeito",
+        },
+    )
+    client.post(
+        "/novo",
+        data={
+            "nome": "Cliente 2",
+            "email": "c2@email.com",
+            "categoria": "Rede",
+            "prioridade": "Média",
+            "descricao": "Sem acesso à pasta",
+        },
+    )
+    client.post("/chamados/1/status", data={"status": "Resolvido"})
+
+    resposta = client.get("/chamados?status=Aberto")
+    html = resposta.get_data(as_text=True)
+    assert '<strong class="metric-value">2</strong>' in html
+    assert '<strong class="metric-value">1</strong>' in html

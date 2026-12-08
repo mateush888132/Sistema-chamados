@@ -393,4 +393,103 @@ tbody tr:hover {
     background-color: #fee2e2;
     color: #b91c1c;
 }
+/* Badges de prioridade */
+.priority-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.priority-baixa {
+    background-color: #e2e8f0;
+    color: #334155;
+}
+
+.priority-media {
+    background-color: #dbeafe;
+    color: #1d4ed8;
+}
+
+.priority-alta {
+    background-color: #ffedd5;
+    color: #c2410c;
+}
+
+.priority-critica {
+    background-color: #fee2e2;
+    color: #b91c1c;
+}
+
+/* Cards de métricas */
+.metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.metric-card {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #64748b;
+    border-radius: 8px;
+    padding: 16px 20px;
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.metric-card:hover {
+    text-decoration: none;
+    transform: translateY(-2px);
+    background-color: #ffffff;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+}
+
+.metric-card.active {
+    background-color: #ffffff;
+    box-shadow: 0 0 0 2px #cbd5e1;
+}
+
+.metric-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #64748b;
+}
+
+.metric-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.1;
+}
+
+.metric-total {
+    border-left-color: #2563eb;
+}
+
+.metric-aberto {
+    border-left-color: #f59e0b;
+}
+
+.metric-andamento {
+    border-left-color: #3b82f6;
+}
+
+.metric-resolvido {
+    border-left-color: #16a34a;
+}
+
+@media (max-width: 768px) {
+    .metrics-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
 }

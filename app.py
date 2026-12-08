@@ -92,11 +92,22 @@ def listar_chamados():
     cursor = conn.cursor()
     cursor.execute(query, parametros)
     chamados = cursor.fetchall()
+
+    cursor.execute("SELECT status, COUNT(*) as total FROM chamados GROUP BY status")
+    contagens = {linha["status"]: linha["total"] for linha in cursor.fetchall()}
+    metricas = {
+        "total": sum(contagens.values()),
+        "abertos": contagens.get("Aberto", 0),
+        "em_atendimento": contagens.get("Em atendimento", 0),
+        "resolvidos": contagens.get("Resolvido", 0),
+    }
+
     conn.close()
 
     return render_template(
         "lista_chamados.html",
         chamados=chamados,
+        metricas=metricas,
         status_validos=STATUS_VALIDOS,
         prioridades_validas=PRIORIDADES_VALIDAS,
         status_atual=filtro_status,

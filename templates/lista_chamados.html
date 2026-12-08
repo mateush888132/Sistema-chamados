@@ -12,6 +12,25 @@
             <h1>Chamados</h1>
             <a href="/novo" class="btn btn-primary">Abrir novo chamado</a>
         </div>
+        
+<div class="metrics-grid">
+            <a href="/chamados" class="metric-card metric-total {% if not status_atual %}active{% endif %}">
+                <span class="metric-label">Total de Chamados</span>
+                <strong class="metric-value">{{ metricas["total"] }}</strong>
+            </a>
+            <a href="/chamados?status=Aberto" class="metric-card metric-aberto {% if status_atual == 'Aberto' %}active{% endif %}">
+                <span class="metric-label">Abertos</span>
+                <strong class="metric-value">{{ metricas["abertos"] }}</strong>
+            </a>
+            <a href="/chamados?status=Em+atendimento" class="metric-card metric-andamento {% if status_atual == 'Em atendimento' %}active{% endif %}">
+                <span class="metric-label">Em atendimento</span>
+                <strong class="metric-value">{{ metricas["em_atendimento"] }}</strong>
+            </a>
+            <a href="/chamados?status=Resolvido" class="metric-card metric-resolvido {% if status_atual == 'Resolvido' %}active{% endif %}">
+                <span class="metric-label">Resolvidos</span>
+                <strong class="metric-value">{{ metricas["resolvidos"] }}</strong>
+            </a>
+        </div>
 
         <form method="GET" action="/chamados" class="filter-form">
             <div class="filter-group">
