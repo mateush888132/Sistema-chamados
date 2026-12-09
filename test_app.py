@@ -1,4 +1,4 @@
-﻿import pytest
+import pytest
 import database
 from app import app
 
@@ -208,3 +208,50 @@ def test_cards_metricas_refletem_status_do_banco(client):
     html = resposta.get_data(as_text=True)
     assert '<strong class="metric-value">2</strong>' in html
     assert '<strong class="metric-value">1</strong>' in html
+
+def test_abrir_chamado_descricao_muito_longa(client):
+    descricao_longa = "Falha intermitente no sistema ERP. " * 60
+    resposta = client.post(
+        "/novo",
+        data={
+            "nome": "Eduardo",
+            "email": "eduardo@empresa.com",
+            "categoria": "Software",
+            "prioridade": "Média",
+            "descricao": descricao_longa,
+        },
+    )
+    assert resposta.status_code == 200
+    assert "Chamado aberto com sucesso!" in resposta.get_data(as_text=True)
+
+    listagem = client.get("/chamados")
+    assert descricao_longa.strip() in listagem.get_data(as_text=True)
+
+
+def test_abrir_chamado_caracteres_especiais_e_escape_html(client):
+    payload = "<script>alert('xss')</script> & \"aspas\" 'simples' çãõ"
+    resposta = client.post(
+        "/novo",
+        data={
+            "nome": "Patrícia & Co.",
+            "email": "patricia@empresa.com",
+            "categoria": "Outros",
+            "prioridade": "Baixa",
+            "descricao": payload,
+        },
+    )
+    assert resposta.status_code == 200
+
+    html = client.get("/chamados").get_data(as_text=True)
+    assert "<script>alert('xss')</script>" not in html
+    assert "&lt;script&gt;alert(&#39;xss&#39;)&lt;/script&gt;" in html
+    assert "Patrícia &amp; Co." in html
+
+
+def test_mudar_status_chamado_inexistente(client):
+    resposta = client.post(
+        "/chamados/9999/status",
+        data={"status": "Resolvido"},
+    )
+    assert resposta.status_code == 302
+    assert "/chamados" in resposta.headers["Location"]

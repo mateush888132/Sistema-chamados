@@ -147,3 +147,15 @@ def test_e2e_cards_metricas_batem_com_listagem(page: Page, url_servidor: str):
     expect(page.locator(".metric-aberto .metric-value")).to_have_text("1")
     expect(page.locator(".metric-andamento .metric-value")).to_have_text("0")
     expect(page.locator(".metric-resolvido .metric-value")).to_have_text("1")
+
+def test_e2e_prioridade_adulterada_no_formulario(page: Page, url_servidor: str):
+    page.goto(f"{url_servidor}/novo")
+    page.fill("#nome", "Lucas Mendes")
+    page.fill("#email", "lucas@empresa.com")
+    page.select_option("#categoria", "Software")
+    page.locator("#prioridade option").first.evaluate("el => el.value = 'Urgentissimo'")
+    page.select_option("#prioridade", "Urgentissimo")
+    page.fill("#descricao", "Tentativa de envio com prioridade adulterada")
+    page.click("button[type='submit']")
+
+    expect(page.locator(".alert-error")).to_have_text("Selecione uma prioridade válida.")

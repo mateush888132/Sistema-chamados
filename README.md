@@ -2,7 +2,7 @@
 
 [![Testes Automatizados (Pytest)](https://github.com/mateush888132/Sistema-chamados/actions/workflows/tests.yml/badge.svg)](https://github.com/mateush888132/Sistema-chamados/actions/workflows/tests.yml)
 
-Aplicação web desenvolvida em **Python**, **Flask** e **SQLite** para gerenciamento de chamados de suporte técnico, com foco prático em **Garantia da Qualidade (QA)**: planejamento de casos de teste manuais, registro e correção de bugs e automação de testes de regressão com **pytest**.
+Aplicação web desenvolvida em **Python**, **Flask** e **SQLite** para gerenciamento de chamados de suporte técnico, com foco prático em **Garantia da Qualidade (QA)**: planejamento de casos de teste manuais, registro e correção de bugs e automação de testes de regressão e E2E com **pytest** e **Playwright**.
 
 ---
 
@@ -24,7 +24,7 @@ Aplicação web desenvolvida em **Python**, **Flask** e **SQLite** para gerencia
 - **Framework Web:** Flask
 - **Banco de Dados:** SQLite (`sqlite3`)
 - **Front-end:** HTML e CSS (`static/style.css`)
-- **Testes Automatizados:** Pytest (`flask.test_client`)
+- **Testes Automatizados:** Pytest (`flask.test_client`) e Playwright (`pytest-playwright`)
 - **Integração Contínua:** GitHub Actions
 - **Controle de Versão:** Git e GitHub
 
@@ -35,7 +35,7 @@ Aplicação web desenvolvida em **Python**, **Flask** e **SQLite** para gerencia
 ```text
 sistema-chamados/
 ├── .github/workflows/
-│   └── tests.yml              # Pipeline de CI com pytest
+│   └── tests.yml              # Pipeline de CI com jobs separados (unitário/integração e E2E)
 ├── static/
 │   └── style.css              # Estilização responsiva
 ├── templates/
@@ -43,7 +43,8 @@ sistema-chamados/
 │   └── novo_chamado.html     # Formulário de abertura de chamado
 ├── app.py                    # Rotas, regras de negócio e validações
 ├── database.py               # Conexão e criação da tabela no SQLite
-├── test_app.py               # Suíte de testes automatizados com pytest
+├── test_app.py               # Suíte de testes unitários e de integração (14 testes)
+├── test_e2e.py               # Suíte de testes E2E no navegador com Playwright (7 testes)
 ├── requirements.txt          # Dependências do projeto
 └── README.md
 ```
@@ -67,16 +68,17 @@ sistema-chamados/
    source venv/bin/activate
    ```
 
-3. **Instale as dependências:**
+3. **Instale as dependências e o navegador do Playwright:**
    ```bash
    pip install -r requirements.txt
+   playwright install chromium
    ```
 
 4. **Inicie a aplicação:**
    ```bash
    python app.py
    ```
-   Acesse no navegador: `http://127.0.0.1:5000`
+   Acesse no navegador: `[http://127.0.0.1:5000](http://127.0.0.1:5000)`
 
 ---
 
@@ -102,15 +104,21 @@ sistema-chamados/
 - **BUG-03 (Duplicação Visual na Coluna Ação — Regressão):** Durante a correção do BUG-02, um formulário duplicado permaneceu na célula da tabela, exibindo dois seletores por linha. Identificado em inspeção visual e corrigido antes da entrega.
 - **MELHORIA-01 (Fluxo de Navegação):** Rota raiz `/` configurada para redirecionar automaticamente para `/chamados` e inclusão de link de retorno na tela `/novo`.
 
-### 3. Testes Automatizados (`pytest`)
+### 3. Testes Automatizados (`pytest` + `Playwright`)
 
-Para evitar regressões a cada alteração no código, foram implementados **11 testes automatizados** em `test_app.py` utilizando banco SQLite temporário isolado, executados automaticamente pelo GitHub Actions a cada push:
+Para evitar regressões a cada alteração no código, foram implementados **21 testes automatizados** utilizando banco SQLite temporário isolado, executados automaticamente em jobs separados pelo GitHub Actions a cada push:
 
-```bash
-python -m pytest -v
-```
+- **Testes unitários e de integração (`test_app.py` — 14 testes):**
+  ```bash
+  python -m pytest test_app.py -v
+  ```
+  Cobre redirecionamento da rota raiz, abertura de chamados válidos (incluindo prioridade crítica), bloqueio de campos vazios, e-mail inválido e prioridade inválida, filtros por status e prioridade, busca por texto/ID e sem resultados, preservação da busca ao atualizar o status, integridade dos cards de métricas e casos de borda (descrição longa, escape de caracteres especiais/HTML e atualização em chamado inexistente).
 
-A suíte cobre o redirecionamento da rota raiz, a abertura de chamados válidos (incluindo prioridade crítica), o bloqueio de campos vazios, e-mail inválido e prioridade inválida, os filtros por status e prioridade, a busca por texto/ID e sem resultados, a preservação da busca ao atualizar o status e a integridade dos contadores dos cards de métricas.
+- **Testes End-to-End no navegador (`test_e2e.py` — 7 testes):**
+  ```bash
+  python -m pytest test_e2e.py -v
+  ```
+  Executa os fluxos completos em navegador real (Chromium via Playwright) contra o servidor Flask: abertura e listagem de chamado, mensagens de erro em tela para campo vazio e e-mail inválido, filtros por status e prioridade, busca existente/inexistente, salvamento automático de status preservando busca ativa, consistência dos cards de métricas e bloqueio de prioridade adulterada no formulário.
 
 ---
 
