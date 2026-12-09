@@ -1,4 +1,4 @@
-﻿name: Testes Automatizados (Pytest)
+name: Testes Automatizados (Pytest)
 
 on:
   push:
@@ -24,5 +24,28 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Executar testes com Pytest
-        run: pytest -v
+      - name: Executar testes unitários e de integração
+        run: pytest test_app.py -v
+
+  e2e:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar código do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Instalar dependências
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Instalar navegador Chromium (Playwright)
+        run: python -m playwright install --with-deps chromium
+
+      - name: Executar testes E2E
+        run: pytest test_e2e.py -v
