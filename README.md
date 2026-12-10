@@ -2,7 +2,7 @@
 
 [![Testes Automatizados (Pytest)](https://github.com/mateush888132/Sistema-chamados/actions/workflows/tests.yml/badge.svg)](https://github.com/mateush888132/Sistema-chamados/actions/workflows/tests.yml)
 
-**Demo online:** [https://sistema-chamados-helpdesk.onrender.com](https://sistema-chamados-helpdesk.onrender.com)
+**Demo online:** [https://sistema-chamados-helpdesk-th0c.onrender.com/chamados](https://sistema-chamados-helpdesk-th0c.onrender.com/chamados)
 
 > **Nota sobre a demonstração:** Esta é uma demo pública hospedada no plano gratuito do Render. Por utilizar armazenamento efêmero, os dados cadastrados são resetados periodicamente e o banco é repopulado automaticamente com chamados de exemplo. Além disso, o primeiro acesso pode levar cerca de 40 a 60 segundos para acordar o serviço após períodos de inatividade.
 
