@@ -1,3 +1,4 @@
+import os
 import re
 from datetime import datetime
 from flask import Flask, render_template, request, redirect, url_for
@@ -10,6 +11,7 @@ PRIORIDADES_VALIDAS = ["Baixa", "Média", "Alta", "Crítica"]
 STATUS_VALIDOS = ["Aberto", "Em atendimento", "Resolvido"]
 
 database.criar_tabela()
+database.popular_dados_demo()
 
 
 @app.route("/")
@@ -144,4 +146,6 @@ def mudar_status(chamado_id):
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    porta = int(os.environ.get("PORT", 5000))
+    debug = os.environ.get("FLASK_DEBUG", "0") == "1"
+    app.run(host="0.0.0.0", port=porta, debug=debug)
