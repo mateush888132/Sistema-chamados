@@ -2,6 +2,10 @@
 
 [![Testes Automatizados (Pytest)](https://github.com/mateush888132/Sistema-chamados/actions/workflows/tests.yml/badge.svg)](https://github.com/mateush888132/Sistema-chamados/actions/workflows/tests.yml)
 
+**Demo online:** [https://sistema-chamados-helpdesk.onrender.com](https://sistema-chamados-helpdesk.onrender.com)
+
+> **Nota sobre a demonstração:** Esta é uma demo pública hospedada no plano gratuito do Render. Por utilizar armazenamento efêmero, os dados cadastrados são resetados periodicamente e o banco é repopulado automaticamente com chamados de exemplo. Além disso, o primeiro acesso pode levar cerca de 40 a 60 segundos para acordar o serviço após períodos de inatividade.
+
 Aplicação web desenvolvida em **Python**, **Flask** e **SQLite** para gerenciamento de chamados de suporte técnico, com foco prático em **Garantia da Qualidade (QA)**: planejamento de casos de teste manuais, registro e correção de bugs e automação de testes de regressão e E2E com **pytest** e **Playwright**.
 
 ---
@@ -21,11 +25,11 @@ Aplicação web desenvolvida em **Python**, **Flask** e **SQLite** para gerencia
 ## Tecnologias Utilizadas
 
 - **Linguagem:** Python 3
-- **Framework Web:** Flask
+- **Framework Web:** Flask e Gunicorn
 - **Banco de Dados:** SQLite (`sqlite3`)
 - **Front-end:** HTML e CSS (`static/style.css`)
 - **Testes Automatizados:** Pytest (`flask.test_client`) e Playwright (`pytest-playwright`)
-- **Integração Contínua:** GitHub Actions
+- **Integração Contínua e Deploy:** GitHub Actions e Render
 - **Controle de Versão:** Git e GitHub
 
 ---
@@ -42,7 +46,7 @@ sistema-chamados/
 │   ├── lista_chamados.html   # Listagem, filtros, busca e alteração de status
 │   └── novo_chamado.html     # Formulário de abertura de chamado
 ├── app.py                    # Rotas, regras de negócio e validações
-├── database.py               # Conexão e criação da tabela no SQLite
+├── database.py               # Conexão, criação da tabela e seed de demonstração no SQLite
 ├── test_app.py               # Suíte de testes unitários e de integração (14 testes)
 ├── test_e2e.py               # Suíte de testes E2E no navegador com Playwright (7 testes)
 ├── requirements.txt          # Dependências do projeto
@@ -55,8 +59,8 @@ sistema-chamados/
 
 1. **Clone o repositório:**
    ```bash
-   git clone https://github.com/mateush888132/sistema-chamados.git
-   cd sistema-chamados
+   git clone [https://github.com/mateush888132/Sistema-chamados.git](https://github.com/mateush888132/Sistema-chamados.git)
+   cd Sistema-chamados
    ```
 
 2. **Crie e ative o ambiente virtual:**
@@ -78,7 +82,7 @@ sistema-chamados/
    ```bash
    python app.py
    ```
-   Acesse no navegador: `[http://127.0.0.1:5000](http://127.0.0.1:5000)`
+   Acesse no navegador: `http://127.0.0.1:5000`
 
 ---
 
